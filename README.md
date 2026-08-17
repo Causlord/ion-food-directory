@@ -46,8 +46,12 @@ Open `index.html` and find the `stores` array inside the `<script>` tag near
 the bottom of the file. Each entry is a plain JS object:
 
 ```js
-{ name: "PUTIEN", unit: "#04-19", cuisine: "Chinese", price: 3, rating: 4.4, reviews: 3200, phone: "+6562383988" }
+{ name: "PUTIEN", unit: "#04-19", level: "Level 4", cuisine: "Chinese", price: 3, rating: 4.4, reviews: 3200, phone: "+6562383988" }
 ```
+
+`level` drives the Level filter dropdown, so keep it consistent across
+entries on the same floor (e.g. always `"Basement 4"`, not a mix of
+`"B4"` and `"Basement 4"`).
 
 Add, remove, or edit entries to update the directory — no other file needs
 to change. Ratings, review counts, and most phone numbers currently

@@ -317,8 +317,50 @@
   }
   .action-btn:hover{transform:translateY(-2px);filter:brightness(1.1);}
   .btn-map{background:var(--hero-blue);color:#fff;}
-  .btn-reserve{background:var(--hero-red);color:#fff;}
+  .btn-reserve{background:var(--hero-red);color:#fff;position:relative;overflow:hidden;}
   .action-btn svg{width:13px;height:13px;fill:#fff;flex-shrink:0;}
+
+  /* spidey web flourish on the reserve button */
+  .web-corner{
+    position:absolute;
+    top:-10px;
+    right:-10px;
+    width:38px;
+    height:38px;
+    opacity:.28;
+    pointer-events:none;
+    transform:scale(.55) rotate(-6deg);
+    transition:transform .35s cubic-bezier(.2,1.4,.4,1), opacity .3s ease;
+  }
+  .web-corner path, .web-corner circle{
+    stroke:#fff;
+    stroke-width:1;
+    fill:none;
+  }
+  .btn-reserve:hover .web-corner{
+    opacity:.85;
+    transform:scale(1) rotate(0deg);
+  }
+  .web-shot{
+    position:absolute;
+    left:-6px;
+    top:50%;
+    width:0;
+    height:1.5px;
+    background:#fff;
+    opacity:0;
+    transform-origin:left center;
+    transform:translateY(-50%);
+    pointer-events:none;
+  }
+  .btn-reserve:hover .web-shot{
+    animation:shoot .5s ease-out forwards;
+  }
+  @keyframes shoot{
+    0%{width:0;opacity:.9;}
+    70%{width:70%;opacity:.9;}
+    100%{width:70%;opacity:0;}
+  }
 
   .no-results{
     grid-column:1/-1;
@@ -379,6 +421,10 @@
       <select id="cuisine" class="cuisine-select"></select>
     </div>
     <div class="filter-group">
+      <label for="level">LEVEL</label>
+      <select id="level" class="cuisine-select"></select>
+    </div>
+    <div class="filter-group">
       <label>PRICE ($ = budget, $$$$$ = splurge)</label>
       <div class="price-pills" id="priceGroup"></div>
     </div>
@@ -410,39 +456,40 @@ const CUISINE_COLORS = {
 };
 
 const stores = [
-  {name:"Imperial Treasure Fine Teochew Cuisine", unit:"#04-11", cuisine:"Chinese", price:5, rating:4.5, reviews:2100, phone:"+6567324338"},
-  {name:"Imperial Treasure Steamboat Restaurant", unit:"#04-12", cuisine:"Chinese", price:4, rating:4.3, reviews:1500, phone:"+6567338073"},
-  {name:"PUTIEN", unit:"#04-19", cuisine:"Chinese", price:3, rating:4.4, reviews:3200, phone:"+6562383988"},
-  {name:"Yun Nans", unit:"#04-14", cuisine:"Chinese", price:2, rating:4.1, reviews:900, phone:"+6563922218"},
-  {name:"JUMBO Seafood", unit:"#04-09", cuisine:"Chinese", price:4, rating:4.3, reviews:2600, phone:"+6562339888"},
-  {name:"TWG Tea", unit:"#B2-63", cuisine:"Tea", price:3, rating:4.2, reviews:1800, phone:"+6563297791"},
-  {name:"The 1872 Clipper Tea Co.", unit:"#B4-63", cuisine:"Tea", price:2, rating:4.0, reviews:300, phone:"+6562388228"},
-  {name:"Common Man Coffee Roasters On The Go", unit:"#B3-01", cuisine:"Cafe & Dessert", price:2, rating:4.2, reviews:700, phone:"+6562388228"},
-  {name:"Cafe Nesuto", unit:"#B3-56", cuisine:"Cafe & Dessert", price:3, rating:4.4, reviews:1100, phone:"+6562388228"},
-  {name:"Surrey Hills Grocer", unit:"#05-02", cuisine:"Cafe & Dessert", price:3, rating:4.3, reviews:1400, phone:"+6562388228"},
-  {name:"Puzzle Coffee", unit:"#B4-25", cuisine:"Cafe & Dessert", price:2, rating:4.1, reviews:250, phone:"+6562388228"},
-  {name:"Venchi", unit:"#B1-25A", cuisine:"Cafe & Dessert", price:2, rating:4.5, reviews:900, phone:"+6562388228"},
-  {name:"Awfully Chocolate", unit:"#B4-50", cuisine:"Cafe & Dessert", price:1, rating:4.2, reviews:600, phone:"+6568846377"},
-  {name:"Yami Yogurt", unit:"#B4-62", cuisine:"Cafe & Dessert", price:1, rating:4.0, reviews:200, phone:"+6562386682"},
-  {name:"4 Fingers Crispy Chicken", unit:"#B4-06/06A", cuisine:"Local & Peranakan", price:2, rating:4.1, reviews:1600, phone:"+6565098641"},
-  {name:"Teppei", unit:"#03-25", cuisine:"Japanese", price:3, rating:4.3, reviews:1900, phone:"+6562388228"},
-  {name:"Sen-ryo", unit:"#03-17", cuisine:"Japanese", price:3, rating:4.5, reviews:1300, phone:"+6562388228"},
-  {name:"Tempura Tendon Tenya", unit:"#B4-56", cuisine:"Japanese", price:2, rating:4.2, reviews:800, phone:"+6562388228"},
-  {name:"Seoul Yummy", unit:"#B3-32", cuisine:"Korean", price:2, rating:4.0, reviews:500, phone:"+6562388228"},
-  {name:"Saveur Art", unit:"#04-06", cuisine:"South American", price:3, rating:4.2, reviews:700, phone:"+6562388228"},
-  {name:"The Marmalade Pantry", unit:"#03-04", cuisine:"Cafe & Dessert", price:3, rating:4.1, reviews:1200, phone:"+6562388228"},
-  {name:"Violet Oon Singapore", unit:"#04-08", cuisine:"Local & Peranakan", price:4, rating:4.4, reviews:2500, phone:"+6567363302"},
-  {name:"Sally's", unit:"#B4-40", cuisine:"Local & Peranakan", price:2, rating:4.0, reviews:400, phone:"+6562388228"},
-  {name:"Let's Eat!", unit:"#B4-45", cuisine:"Local & Peranakan", price:2, rating:3.9, reviews:300, phone:"+6562388228"},
-  {name:"East Coast Lagoon Prawn Noodle (Food Republic)", unit:"#04-01", cuisine:"Food Court", price:1, rating:4.3, reviews:1000, phone:"+6562388228"},
-  {name:"Food Republic", unit:"#04-01", cuisine:"Food Court", price:1, rating:4.0, reviews:2200, phone:"+6562388228"},
-  {name:"FIRE by 1-Atico", unit:"L55-56", cuisine:"South American", price:5, rating:4.5, reviews:600, phone:"+6562388228"},
-  {name:"FLNT by 1-Atico", unit:"L55-56", cuisine:"Japanese", price:5, rating:4.6, reviews:700, phone:"+6562388228"},
-  {name:"ATICO Lounge", unit:"L55-56", cuisine:"Bar & Lounge", price:5, rating:4.4, reviews:500, phone:"+6562388228"}
+  {name:"Imperial Treasure Fine Teochew Cuisine", unit:"#04-11", level:"Level 4", cuisine:"Chinese", price:5, rating:4.5, reviews:2100, phone:"+6567324338"},
+  {name:"Imperial Treasure Steamboat Restaurant", unit:"#04-12", level:"Level 4", cuisine:"Chinese", price:4, rating:4.3, reviews:1500, phone:"+6567338073"},
+  {name:"PUTIEN", unit:"#04-19", level:"Level 4", cuisine:"Chinese", price:3, rating:4.4, reviews:3200, phone:"+6562383988"},
+  {name:"Yun Nans", unit:"#04-14", level:"Level 4", cuisine:"Chinese", price:2, rating:4.1, reviews:900, phone:"+6563922218"},
+  {name:"JUMBO Seafood", unit:"#04-09", level:"Level 4", cuisine:"Chinese", price:4, rating:4.3, reviews:2600, phone:"+6562339888"},
+  {name:"TWG Tea", unit:"#B2-63", level:"Basement 2", cuisine:"Tea", price:3, rating:4.2, reviews:1800, phone:"+6563297791"},
+  {name:"The 1872 Clipper Tea Co.", unit:"#B4-63", level:"Basement 4", cuisine:"Tea", price:2, rating:4.0, reviews:300, phone:"+6562388228"},
+  {name:"Common Man Coffee Roasters On The Go", unit:"#B3-01", level:"Basement 3", cuisine:"Cafe & Dessert", price:2, rating:4.2, reviews:700, phone:"+6562388228"},
+  {name:"Cafe Nesuto", unit:"#B3-56", level:"Basement 3", cuisine:"Cafe & Dessert", price:3, rating:4.4, reviews:1100, phone:"+6562388228"},
+  {name:"Surrey Hills Grocer", unit:"#05-02", level:"Level 5", cuisine:"Cafe & Dessert", price:3, rating:4.3, reviews:1400, phone:"+6562388228"},
+  {name:"Puzzle Coffee", unit:"#B4-25", level:"Basement 4", cuisine:"Cafe & Dessert", price:2, rating:4.1, reviews:250, phone:"+6562388228"},
+  {name:"Venchi", unit:"#B1-25A", level:"Basement 1", cuisine:"Cafe & Dessert", price:2, rating:4.5, reviews:900, phone:"+6562388228"},
+  {name:"Awfully Chocolate", unit:"#B4-50", level:"Basement 4", cuisine:"Cafe & Dessert", price:1, rating:4.2, reviews:600, phone:"+6568846377"},
+  {name:"Yami Yogurt", unit:"#B4-62", level:"Basement 4", cuisine:"Cafe & Dessert", price:1, rating:4.0, reviews:200, phone:"+6562386682"},
+  {name:"4 Fingers Crispy Chicken", unit:"#B4-06/06A", level:"Basement 4", cuisine:"Local & Peranakan", price:2, rating:4.1, reviews:1600, phone:"+6565098641"},
+  {name:"Teppei", unit:"#03-25", level:"Level 3", cuisine:"Japanese", price:3, rating:4.3, reviews:1900, phone:"+6562388228"},
+  {name:"Sen-ryo", unit:"#03-17", level:"Level 3", cuisine:"Japanese", price:3, rating:4.5, reviews:1300, phone:"+6562388228"},
+  {name:"Tempura Tendon Tenya", unit:"#B4-56", level:"Basement 4", cuisine:"Japanese", price:2, rating:4.2, reviews:800, phone:"+6562388228"},
+  {name:"Seoul Yummy", unit:"#B3-32", level:"Basement 3", cuisine:"Korean", price:2, rating:4.0, reviews:500, phone:"+6562388228"},
+  {name:"Saveur Art", unit:"#04-06", level:"Level 4", cuisine:"South American", price:3, rating:4.2, reviews:700, phone:"+6562388228"},
+  {name:"The Marmalade Pantry", unit:"#03-04", level:"Level 3", cuisine:"Cafe & Dessert", price:3, rating:4.1, reviews:1200, phone:"+6562388228"},
+  {name:"Violet Oon Singapore", unit:"#04-08", level:"Level 4", cuisine:"Local & Peranakan", price:4, rating:4.4, reviews:2500, phone:"+6567363302"},
+  {name:"Sally's", unit:"#B4-40", level:"Basement 4", cuisine:"Local & Peranakan", price:2, rating:4.0, reviews:400, phone:"+6562388228"},
+  {name:"Let's Eat!", unit:"#B4-45", level:"Basement 4", cuisine:"Local & Peranakan", price:2, rating:3.9, reviews:300, phone:"+6562388228"},
+  {name:"East Coast Lagoon Prawn Noodle (Food Republic)", unit:"#04-01", level:"Level 4", cuisine:"Food Court", price:1, rating:4.3, reviews:1000, phone:"+6562388228"},
+  {name:"Food Republic", unit:"#04-01", level:"Level 4", cuisine:"Food Court", price:1, rating:4.0, reviews:2200, phone:"+6562388228"},
+  {name:"FIRE by 1-Atico", unit:"L55-56", level:"Level 55-56", cuisine:"South American", price:5, rating:4.5, reviews:600, phone:"+6562388228"},
+  {name:"FLNT by 1-Atico", unit:"L55-56", level:"Level 55-56", cuisine:"Japanese", price:5, rating:4.6, reviews:700, phone:"+6562388228"},
+  {name:"ATICO Lounge", unit:"L55-56", level:"Level 55-56", cuisine:"Bar & Lounge", price:5, rating:4.4, reviews:500, phone:"+6562388228"}
 ];
 
 const grid = document.getElementById('grid');
 const cuisineSelect = document.getElementById('cuisine');
+const levelSelect = document.getElementById('level');
 const priceGroup = document.getElementById('priceGroup');
 const searchInput = document.getElementById('search');
 const resultCount = document.getElementById('resultCount');
@@ -457,6 +504,23 @@ cuisines.forEach(c=>{
   opt.value = c;
   opt.textContent = c;
   cuisineSelect.appendChild(opt);
+});
+
+// build level dropdown, basements first (B4→B1) then levels ascending
+const levelOrder = (lv)=>{
+  if(lv === "All Levels") return -999;
+  const m = lv.match(/Basement (\d+)/);
+  if(m) return -parseInt(m[1],10);
+  const n = lv.match(/Level (\d+)/);
+  if(n) return parseInt(n[1],10);
+  return 999;
+};
+const levels = ["All Levels", ...new Set(stores.map(s=>s.level))].sort((a,b)=> levelOrder(a)-levelOrder(b));
+levels.forEach(lv=>{
+  const opt = document.createElement('option');
+  opt.value = lv;
+  opt.textContent = lv;
+  levelSelect.appendChild(opt);
 });
 
 // build price pills 1-5
@@ -493,12 +557,14 @@ function mapURL(name){
 function render(){
   const term = searchInput.value.trim().toLowerCase();
   const cuisineFilter = cuisineSelect.value;
+  const levelFilter = levelSelect.value;
 
   const filtered = stores.filter(s=>{
     const matchesTerm = s.name.toLowerCase().includes(term);
     const matchesCuisine = cuisineFilter === "All Cuisines" || s.cuisine === cuisineFilter;
+    const matchesLevel = levelFilter === "All Levels" || s.level === levelFilter;
     const matchesPrice = activePrices.size === 0 || activePrices.has(s.price);
-    return matchesTerm && matchesCuisine && matchesPrice;
+    return matchesTerm && matchesCuisine && matchesLevel && matchesPrice;
   });
 
   resultCount.innerHTML = `Showing <b>${filtered.length}</b> of <b>${stores.length}</b> dining outlets`;
@@ -521,7 +587,7 @@ function render(){
           <span class="cuisine-tag">${s.cuisine}</span>
         </div>
         <h3 class="store-name">${s.name}</h3>
-        <div class="store-unit">${s.unit} · ION Orchard</div>
+        <div class="store-unit">${s.unit} · ${s.level}</div>
         <div class="rating-row">
           <div class="stars">${starsSVG(s.rating)}</div>
           <span class="rating-num">${s.rating.toFixed(1)}</span>
@@ -538,6 +604,12 @@ function render(){
             MAP
           </a>
           <a class="action-btn btn-reserve" href="tel:${s.phone}">
+            <span class="web-shot"></span>
+            <svg class="web-corner" viewBox="0 0 40 40">
+              <path d="M40 0 L0 40 M40 8 L8 40 M40 16 L16 40 M40 24 L24 40 M40 32 L32 40"/>
+              <path d="M40 0 Q20 10 0 40"/>
+              <path d="M40 0 Q28 20 0 40" />
+            </svg>
             <svg viewBox="0 0 24 24"><path d="M6.6 10.8c1.4 2.8 3.8 5.1 6.6 6.6l2.2-2.2c.3-.3.7-.4 1-.2 1.1.4 2.3.6 3.6.6.6 0 1 .4 1 1V20c0 .6-.4 1-1 1C10.7 21 3 13.3 3 4c0-.6.4-1 1-1h3.5c.6 0 1 .4 1 1 0 1.2.2 2.4.6 3.6.1.4 0 .8-.2 1l-2.3 2.2z"/></svg>
             RESERVE
           </a>
@@ -550,9 +622,11 @@ function render(){
 
 searchInput.addEventListener('input', render);
 cuisineSelect.addEventListener('change', render);
+levelSelect.addEventListener('change', render);
 clearBtn.addEventListener('click', ()=>{
   searchInput.value = '';
   cuisineSelect.value = 'All Cuisines';
+  levelSelect.value = 'All Levels';
   activePrices.clear();
   document.querySelectorAll('.price-pill').forEach(p=>p.classList.remove('active'));
   render();
